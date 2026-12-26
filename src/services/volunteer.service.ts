@@ -69,6 +69,18 @@ class VolunteerService {
         return apiV1.get<ApiResponse<Volunteer[]>>('/volunteers', { params });
     }
 
+    /** Every volunteer: the API sends 20 at a time unless asked for more, so read page after page until there are none left. */
+    async getAllVolunteers(params?: { status?: string; search?: string }): Promise<ApiResponse<Volunteer[]>> {
+        const byId = new Map<string, Volunteer>();
+        for (let page = 1; ; page++) {
+            const res = await apiV1.get<ApiResponse<Volunteer[]> & { pagination?: { has_more?: boolean } }>('/volunteers', { params: { ...params, page, limit: 500 } });
+            if (!res.success) return res;
+            // By id: someone applying while the list loads moves the rest down, so a row can come twice.
+            for (const v of res.data || []) byId.set(v.id, v);
+            if (!res.pagination?.has_more || !res.data?.length) return { ...res, data: Array.from(byId.values()) };
+        }
+    }
+
     async getVolunteer(id: string): Promise<ApiResponse<Volunteer>> {
         return apiV1.get<ApiResponse<Volunteer>>(`/volunteers/${id}`);
     }
