@@ -1038,7 +1038,7 @@ function VolunteersPageContent() {
         const fetchAll = async () => {
             try {
                 setLoading(true)
-                const res = await volunteerService.getVolunteers()
+                const res = await volunteerService.getAllVolunteers()
                 if (res.success) setVolunteers(fixObjectUrls(res.data) || [])
                 else setError('Failed to load volunteers')
             } catch {
