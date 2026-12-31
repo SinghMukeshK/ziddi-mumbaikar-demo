@@ -211,7 +211,7 @@ export function FilesStep({ images, setImages, documents, setDocuments, errors }
         <h3 id="documents-heading" className="font-semibold text-gray-900">Documents</h3>
         <p className="mt-0.5 text-sm text-gray-600">Estimates, bills, medical reports or a fee letter. Up to {MAX_DOCUMENTS}. PDF, Word, JPG or PNG, 10 MB each.</p>
         <p className="mt-3 rounded-lg bg-amber-50 border border-amber-300 p-3 text-sm text-gray-900">
-          Anyone who opens your fundraiser can see these documents. Cover Aadhaar, PAN and bank account numbers before you add them.
+          Our team checks these and may show some of them to donors, such as a hospital estimate. ID proofs, bank papers and full medical reports stay private. Cover Aadhaar, PAN and bank account numbers before you add them.
         </p>
         {documents.length > 0 && (
           <ul className="mt-4 divide-y divide-gray-200 rounded-lg border border-gray-300">

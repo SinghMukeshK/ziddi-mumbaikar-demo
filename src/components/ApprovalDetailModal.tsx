@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react'
 import { FileText, ExternalLink } from 'lucide-react'
 import { volunteerService } from '@/services/volunteer.service'
-import { fundraiserService } from '@/services/fundraiser.service'
+import { fundraiserService, FundraiserDocument } from '@/services/fundraiser.service'
+import DonorDocumentTick, { DONOR_DOCUMENT_REMINDER } from '@/components/DonorDocumentTick'
 import { eventService } from '@/services/event.service'
 import { ngoService } from '@/services/ngoService.service'
 
@@ -19,6 +20,8 @@ export default function ApprovalDetailModal({ isOpen, onClose, entityType, entit
     const [data, setData] = useState<any>(null)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
+    // null until loaded; 'failed' when they could not be
+    const [documents, setDocuments] = useState<FundraiserDocument[] | 'failed' | null>(null)
 
     useEffect(() => {
         if (!isOpen || !entityId) return
@@ -26,6 +29,7 @@ export default function ApprovalDetailModal({ isOpen, onClose, entityType, entit
         const fetchData = async () => {
             setLoading(true)
             setError('')
+            setDocuments(null)
             try {
                 let response: any
                 switch (entityType) {
@@ -35,6 +39,9 @@ export default function ApprovalDetailModal({ isOpen, onClose, entityType, entit
                     case 'campaign':
                     case 'fundraiser':
                         response = await fundraiserService.getFundraiserById(entityId)
+                        fundraiserService.getFundraiserExtensions(entityId)
+                            .then(ext => setDocuments(ext.data?.documents || []))
+                            .catch(() => setDocuments('failed'))
                         break
                     case 'event':
                         response = await eventService.getEventById(entityId)
@@ -144,6 +151,31 @@ export default function ApprovalDetailModal({ isOpen, onClose, entityType, entit
                     <span className="text-gray-900">{f.beneficiary_name}</span>
                 </div>
             )}
+            <div>
+                <span className="block text-xs font-bold text-gray-500 uppercase">Documents</span>
+                {documents === null && <p className="text-sm text-gray-600">Loading documents...</p>}
+                {documents === 'failed' && <p className="text-sm text-red-700">The documents could not be loaded. Close this and try again.</p>}
+                {Array.isArray(documents) && documents.length === 0 && <p className="text-sm text-gray-600">No documents were added.</p>}
+                {Array.isArray(documents) && documents.length > 0 && (
+                    <>
+                        <p className="mt-1 text-sm text-gray-700">Donors see only the documents you tick. {DONOR_DOCUMENT_REMINDER}</p>
+                        <ul className="mt-3 divide-y divide-gray-200 rounded-lg border border-gray-300">
+                            {documents.map(doc => (
+                                <li key={doc.id} className="px-4 py-2">
+                                    <a href={doc.file_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 min-h-[44px] text-sm font-semibold text-primary-700 hover:underline break-all">
+                                        <FileText className="w-4 h-4 flex-shrink-0" aria-hidden="true" /> {doc.file_name || 'Document'}
+                                    </a>
+                                    <DonorDocumentTick
+                                        fundraiserId={entityId}
+                                        document={doc}
+                                        onChange={changed => setDocuments(prev => Array.isArray(prev) ? prev.map(d => d.id === changed.id ? changed : d) : prev)}
+                                    />
+                                </li>
+                            ))}
+                        </ul>
+                    </>
+                )}
+            </div>
         </div>
     )
 
