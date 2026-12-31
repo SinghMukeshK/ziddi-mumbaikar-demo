@@ -9,10 +9,14 @@ interface SignInModalProps {
   isOpen: boolean
   onClose: () => void
   onSignIn?: () => void
+  /** Open on "Create Account" instead of "Sign in". */
+  startWithSignUp?: boolean
+  /** Leave the visitor on the page they are on after signing in. */
+  stayOnPage?: boolean
 }
 
-export default function SignInModal({ isOpen, onClose, onSignIn }: SignInModalProps) {
-  const [isSignUp, setIsSignUp] = useState(false)
+export default function SignInModal({ isOpen, onClose, onSignIn, startWithSignUp = false, stayOnPage = false }: SignInModalProps) {
+  const [isSignUp, setIsSignUp] = useState(startWithSignUp)
   const { login, signup } = useAuth()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -55,6 +59,7 @@ export default function SignInModal({ isOpen, onClose, onSignIn }: SignInModalPr
         onSignIn()
       }
       onClose()
+      if (stayOnPage) return
 
       // Redirect to intended page or profile
       if (redirect) {

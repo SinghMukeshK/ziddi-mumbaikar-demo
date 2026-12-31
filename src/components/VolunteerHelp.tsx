@@ -314,7 +314,7 @@ export default function VolunteerHelp({ isModal = false }: VolunteerHelpProps) {
                 </div>
                 <h4 className="font-bold text-sm uppercase tracking-widest text-primary-500 mb-4">Urgent Situation?</h4>
                 <p className="text-gray-300 text-sm mb-6">Call our 24/7 dedicated community helpline for emergency assistance.</p>
-                <a href="tel:9876543210" className="text-3xl font-black hover:text-primary-500 transition-colors">
+                <a href="tel:+919773344447" className="text-3xl font-black hover:text-primary-500 transition-colors">
                   +91 97733 44447
                 </a>
               </div>

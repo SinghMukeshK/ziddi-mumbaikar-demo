@@ -13,6 +13,7 @@ export interface Project {
     sector: string;
     status: string;
     project_code: string;
+    short_description?: string;
     cover_image_url?: string;
 }
 

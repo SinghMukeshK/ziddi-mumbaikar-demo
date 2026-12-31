@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useCallback, useEffect } from 'react'
-import ReactCrop, { Crop, PixelCrop, centerCrop, makeAspectCrop } from 'react-image-crop'
+import ReactCrop, { Crop, PixelCrop, centerCrop, convertToPixelCrop, makeAspectCrop } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
 import { X, RotateCcw, RotateCw, ZoomIn, ZoomOut, FlipHorizontal, FlipVertical, Check, RefreshCw, RectangleHorizontal, RectangleVertical, Maximize, FileText, Sparkles } from 'lucide-react'
 
@@ -157,21 +157,22 @@ export default function ImageEditor({ file, onSave, onCancel, aspectRatio }: Ima
     }
 
     const handleSave = async () => {
-        if (!previewImgRef.current || !canvasRef.current || !completedCrop) return
+        if (!previewImgRef.current || !canvasRef.current || !crop) return
         setSaving(true)
 
         const previewImg = previewImgRef.current
         const canvas = canvasRef.current
-        const crop = completedCrop
+        // Until the box is dragged there is no completed crop: use the box as it is shown.
+        const pixelCrop = completedCrop || convertToPixelCrop(crop, previewImg.width, previewImg.height)
 
         // Scale from displayed preview size → actual preview canvas size
         const scaleX = previewImg.naturalWidth / previewImg.width
         const scaleY = previewImg.naturalHeight / previewImg.height
 
-        const srcX = crop.x * scaleX
-        const srcY = crop.y * scaleY
-        const srcW = crop.width * scaleX
-        const srcH = crop.height * scaleY
+        const srcX = pixelCrop.x * scaleX
+        const srcY = pixelCrop.y * scaleY
+        const srcW = pixelCrop.width * scaleX
+        const srcH = pixelCrop.height * scaleY
 
         canvas.width = Math.round(srcW)
         canvas.height = Math.round(srcH)
@@ -381,7 +382,7 @@ export default function ImageEditor({ file, onSave, onCancel, aspectRatio }: Ima
                         <button
                             type="button"
                             onClick={handleSave}
-                            disabled={saving || !completedCrop}
+                            disabled={saving || !crop}
                             className="flex-[2] sm:flex-none sm:px-12 py-3.5 rounded-xl bg-navy-900 text-white font-black text-[10px] uppercase tracking-widest hover:bg-navy-800 transition-all shadow-xl shadow-navy-900/20 disabled:opacity-50 flex items-center justify-center gap-2"
                         >
                             {saving ? (
