@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import Footer from '@/components/Footer'
 import { fundraiserService, Fundraiser, FundraiserUpdate, mapCampaignToFundraiser } from '@/services/fundraiser.service'
+import { documentKind } from '@/lib/image-utils'
 import { donationService } from '@/services/donation.service'
 import { beneficiaryService } from '@/services/beneficiary.service'
 import { useAuth } from '@/contexts/AuthContext'
@@ -435,10 +436,15 @@ export default function FundraiserDetailPage() {
   }
 
   const handlePreview = (doc: any) => {
+    // Word files and the like can't be shown on the page
+    if (documentKind(doc.file_url) === 'other') {
+      window.open(doc.file_url, '_blank', 'noopener')
+      return
+    }
     setPreviewDoc({
       name: doc.file_name || doc.document_type,
       url: doc.file_url,
-      type: doc.file_url.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'
+      type: documentKind(doc.file_url) === 'pdf' ? 'application/pdf' : 'image/jpeg'
     })
   }
 
@@ -932,9 +938,10 @@ export default function FundraiserDetailPage() {
                             <ShieldCheck className="w-6 h-6" />
                           </div>
                           <div>
-                            <h3 className="text-base font-bold text-navy-900 mb-1">Verified Fundraiser</h3>
+                            <h3 className="text-base font-bold text-navy-900 mb-1">{fundraiser.approved_at ? 'Reviewed by our team' : 'Supporting documents'}</h3>
                             <p className="text-gray-600 leading-relaxed text-sm">
-                              This fundraiser has been manually verified by our team. All documents provided are thoroughly checked to ensure transparency and trust.
+                              {fundraiser.approved_at && 'Our team reviewed this fundraiser before it went live. '}
+                              We show the documents that are safe to share. ID proofs, bank papers and private medical reports stay with our team.
                             </p>
                           </div>
                         </div>
@@ -956,6 +963,7 @@ export default function FundraiserDetailPage() {
                                     <Eye className="w-3.5 h-3.5" />
                                     Preview Document
                                   </p>
+                                  {doc.show_to_donors === false && <p className="mt-1 text-xs text-gray-600">Private: donors cannot see this</p>}
                                 </div>
                                 <div className="opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all">
                                   <ArrowRight className="w-5 h-5 text-primary-500" />
@@ -965,7 +973,10 @@ export default function FundraiserDetailPage() {
                           ) : (
                             <div className="col-span-full py-12 text-center text-gray-400 bg-gray-50 rounded-[2rem] border-2 border-dashed border-gray-200">
                               <AlertCircle className="w-10 h-10 mx-auto mb-3 opacity-20" />
-                              <p className="font-bold text-sm">No verification documents uploaded yet.</p>
+                              <p className="font-bold text-sm text-gray-700">{extensions.has_private_documents ? 'Documents are held by our team.' : 'No documents to show yet.'}</p>
+                              <p className="mt-1 text-sm text-gray-600">
+                                To ask about them, <Link href="/contact" className="font-semibold text-primary-700 underline">contact us</Link>.
+                              </p>
                             </div>
                           )}
                         </div>

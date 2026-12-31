@@ -37,6 +37,8 @@ export interface Fundraiser {
     beneficiary_story: string;
     cover_image_url: string;
     created_by: string;
+    /** Set only when the team approved it through a review. */
+    approved_at?: string | null;
     created_at: string;
     updated_at: string;
     donations?: any[];
@@ -67,12 +69,16 @@ export interface FundraiserDocument {
     document_type: string;
     file_url: string;
     file_name: string;
+    /** Chosen by the team while reviewing; everything else stays private. */
+    show_to_donors?: boolean;
 }
 
 export interface FundraiserExtensions {
     images: FundraiserImage[];
     updates: FundraiserUpdate[];
     documents: FundraiserDocument[];
+    /** Others exist that only the team and the person who started the fundraiser can open. */
+    has_private_documents?: boolean;
 }
 
 export interface FundraiserStats {
@@ -216,6 +222,10 @@ export const fundraiserService = {
 
     addFundraiserDocuments: async (fundraiserId: string, data: { document_type: string; file_url: string; file_name: string }) => {
         return apiV1.post<ApiResponse<any>>(`/campaigns/${fundraiserId}/documents`, data);
+    },
+
+    setDocumentVisibility: async (fundraiserId: string, documentId: string, show_to_donors: boolean) => {
+        return apiV1.patch<ApiResponse<Pick<FundraiserDocument, 'document_type' | 'show_to_donors'>>>(`/campaigns/${fundraiserId}/documents/${documentId}`, { show_to_donors });
     },
 
     deleteFundraiserImage: async (fundraiserId: string, imageId: string) => {

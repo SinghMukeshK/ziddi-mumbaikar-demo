@@ -15,6 +15,8 @@ import ProtectedRoute from '@/components/ProtectedRoute'
 import Link from 'next/link'
 import Image from 'next/image'
 import ImageEditor from '@/components/ImageEditor'
+import DonorDocumentTick, { DONOR_DOCUMENT_REMINDER } from '@/components/DonorDocumentTick'
+import { documentKind } from '@/lib/image-utils'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
     ArrowLeft, Save, AlertCircle, Loader2, Upload, Trash2,
@@ -313,11 +315,13 @@ export default function EditFundraiserPage() {
                 url: url,
                 type: doc.type
             })
+        } else if (documentKind(doc.file_url) === 'other') {
+            window.open(doc.file_url, '_blank', 'noopener')
         } else {
             setPreviewDoc({
                 name: doc.file_name,
                 url: doc.file_url,
-                type: doc.file_url.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'
+                type: documentKind(doc.file_url) === 'pdf' ? 'application/pdf' : 'image/jpeg'
             })
         }
     }
@@ -747,18 +751,27 @@ export default function EditFundraiserPage() {
                             {/* Existing documents */}
                             <div className="bg-white rounded-[2.5rem] shadow-xl shadow-gray-200/50 border border-gray-100 p-8">
                                 <h2 className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-5">Current Documents ({existingDocuments.length})</h2>
+                                {existingDocuments.length > 0 && (
+                                    <p className="mb-5 rounded-lg bg-amber-50 border border-amber-300 p-3 text-sm text-gray-900">
+                                        Donors see only the documents you tick. {DONOR_DOCUMENT_REMINDER}
+                                    </p>
+                                )}
                                 {existingDocuments.length === 0 ? (
                                     <p className="text-gray-400 text-sm text-center py-8">No documents uploaded yet.</p>
                                 ) : (
                                     <div className="space-y-3">
                                         {existingDocuments.map(doc => (
-                                            <div key={doc.id} className="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl border border-gray-100 group">
+                                            <div key={doc.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 bg-gray-50 rounded-2xl border border-gray-100 group">
                                                 <div className="w-10 h-10 bg-primary-100 rounded-xl flex items-center justify-center flex-shrink-0">
                                                     <FileText className="w-5 h-5 text-primary-500" />
                                                 </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <p className="font-bold text-navy-900 text-sm truncate">{doc.file_name}</p>
-                                                    <p className="text-[10px] text-gray-400 uppercase tracking-widest">{doc.document_type}</p>
+                                                <div className="flex-1 min-w-[160px]">
+                                                    <p className="font-bold text-navy-900 text-sm break-words">{doc.file_name}</p>
+                                                    <DonorDocumentTick
+                                                        fundraiserId={fundraiser.id}
+                                                        document={doc}
+                                                        onChange={changed => setExistingDocuments(prev => prev.map(d => d.id === changed.id ? changed : d))}
+                                                    />
                                                 </div>
                                                 <button
                                                     onClick={() => handlePreview(doc)}

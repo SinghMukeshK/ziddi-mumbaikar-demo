@@ -34,6 +34,13 @@ export function fixImageUrl(url: string | null | undefined): string {
     return `${apiBase}/${trimmedUrl}`;
 }
 
+/** What a document link points to. Signed links carry a query string after the file name. */
+export function documentKind(url: string): 'pdf' | 'image' | 'other' {
+    const path = url.split(/[?#]/)[0].toLowerCase();
+    if (path.endsWith('.pdf')) return 'pdf';
+    return /\.(jpe?g|png|webp|gif)$/.test(path) ? 'image' : 'other';
+}
+
 /**
  * Recursively search and fix image URLs in an object or array.
  * Looks for keys ending in _url or starting with image.
