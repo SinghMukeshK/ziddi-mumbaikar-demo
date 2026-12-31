@@ -118,7 +118,9 @@ export const apiV1 = {
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || `API upload failed with status ${response.status}`);
+      const error: any = new Error(errorData.message || `API upload failed with status ${response.status}`);
+      error.status = response.status;
+      throw error;
     }
 
     const data = await response.json();
